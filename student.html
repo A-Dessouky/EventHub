@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventHub — Student Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app-layout" id="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">🎯</div>
+        <div>
+          <div class="logo-text">EventHub</div>
+          <div class="logo-sub">Student Portal</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Discover</div>
+      <div class="nav-item active" onclick="showView('discover')" id="nav-discover">
+        <span class="nav-icon">✨</span> Recommended
+      </div>
+      <div class="nav-item" onclick="showView('browse')" id="nav-browse">
+        <span class="nav-icon">🗓️</span> All Events
+      </div>
+
+      <div class="sidebar-section-label">My Events</div>
+      <div class="nav-item" onclick="showView('myevents')" id="nav-myevents">
+        <span class="nav-icon">🎟️</span> My RSVPs
+        <span class="nav-badge" id="rsvpCount">0</span>
+      </div>
+      <div class="nav-item" onclick="showView('checkin')" id="nav-checkin">
+        <span class="nav-icon">✅</span> Check-In
+      </div>
+
+      <div class="sidebar-section-label">Settings</div>
+      <div class="nav-item" onclick="showView('preferences')" id="nav-preferences">
+        <span class="nav-icon">⚙️</span> Preferences
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sidebarAvatar">AJ</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebarName">Loading…</div>
+          <div class="sidebar-user-role">Student</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">
+        <span>🚪</span> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <div style="display:flex;flex-direction:column;min-height:100vh;">
+
+    <header class="main-header">
+      <div>
+        <h1 id="headerTitle">Discover Events</h1>
+        <div class="text-muted" id="headerSub" style="font-size:12px;"></div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-secondary btn-sm" onclick="showView('checkin')">✅ Check In</button>
+        <button class="btn btn-primary btn-sm" onclick="showView('preferences')">⚙️ Preferences</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- ==============================
+           VIEW: RECOMMENDED
+           ============================== -->
+      <div class="view active" id="view-discover">
+
+        <!-- Personalization Banner -->
+        <div class="rec-banner" id="recBanner">
+          <div>
+            <h3>✨ Personalized for you</h3>
+            <p id="recBannerSub">Events matching your interests</p>
+          </div>
+          <button class="btn btn-sm" onclick="showView('preferences')">Update Preferences →</button>
+        </div>
+
+        <div class="section-heading">
+          <h2>Top Picks</h2>
+          <a onclick="showView('browse')" style="cursor:pointer;">See all events →</a>
+        </div>
+        <div id="recommendedGrid" class="events-grid"></div>
+
+        <div class="divider"></div>
+
+        <div class="section-heading">
+          <h2>Coming Soon</h2>
+        </div>
+        <div id="soonGrid" class="events-grid"></div>
+      </div>
+
+      <!-- ==============================
+           VIEW: ALL EVENTS (BROWSE)
+           ============================== -->
+      <div class="view" id="view-browse">
+        <div class="view-header">
+          <div>
+            <div class="view-title">All Events</div>
+            <div class="view-subtitle">Browse and RSVP to all upcoming events</div>
+          </div>
+        </div>
+
+        <div class="filters-bar">
+          <div class="search-input-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="form-control" id="browseSearch" placeholder="Search events…" oninput="renderBrowse()">
+          </div>
+          <button class="filter-btn active" data-cat="all"      onclick="setBrowseFilter(this,'all')">All</button>
+          <button class="filter-btn" data-cat="tech"      onclick="setBrowseFilter(this,'tech')">💻 Tech</button>
+          <button class="filter-btn" data-cat="career"    onclick="setBrowseFilter(this,'career')">💼 Career</button>
+          <button class="filter-btn" data-cat="arts"      onclick="setBrowseFilter(this,'arts')">🎨 Arts</button>
+          <button class="filter-btn" data-cat="social"    onclick="setBrowseFilter(this,'social')">🎉 Social</button>
+          <button class="filter-btn" data-cat="sports"    onclick="setBrowseFilter(this,'sports')">🏅 Sports</button>
+          <button class="filter-btn" data-cat="academic"  onclick="setBrowseFilter(this,'academic')">📚 Academic</button>
+        </div>
+
+        <div id="browseGrid" class="events-grid"></div>
+      </div>
+
+      <!-- ==============================
+           VIEW: EVENT DETAIL (STUDENT)
+           ============================== -->
+      <div class="view" id="view-detail">
+        <div id="eventDetailContent"></div>
+      </div>
+
+      <!-- ==============================
+           VIEW: MY RSVPS
+           ============================== -->
+      <div class="view" id="view-myevents">
+        <div class="view-header">
+          <div>
+            <div class="view-title">My RSVPs</div>
+            <div class="view-subtitle">Events you're registered for</div>
+          </div>
+        </div>
+
+        <div class="filters-bar">
+          <button class="filter-btn active" onclick="setMyFilter(this,'upcoming')">Upcoming</button>
+          <button class="filter-btn" onclick="setMyFilter(this,'completed')">Past Events</button>
+        </div>
+
+        <div id="myEventsGrid" class="events-grid"></div>
+      </div>
+
+      <!-- ==============================
+           VIEW: CHECK-IN
+           ============================== -->
+      <div class="view" id="view-checkin">
+        <div class="checkin-panel">
+          <div class="checkin-icon">📲</div>
+          <h2>Event Check-In</h2>
+          <p>Enter the check-in code provided by your event coordinator to mark your attendance.</p>
+
+          <input
+            type="text"
+            id="checkInCodeInput"
+            class="form-control code-input"
+            placeholder="ENTER CODE"
+            maxlength="12"
+            autocomplete="off"
+            oninput="this.value = this.value.toUpperCase()"
+            onkeydown="if(event.key==='Enter') submitCheckIn()"
+          >
+
+          <button class="btn btn-primary btn-lg" style="width:100%;" onclick="submitCheckIn()">
+            ✅ Check In
+          </button>
+
+          <div id="checkInResult" style="margin-top:20px;"></div>
+
+          <div class="divider"></div>
+          <p style="font-size:13px;color:var(--text-muted);">
+            You can also find the check-in code on the event detail page or in your reminder emails.
+          </p>
+
+          <!-- RSVPd events with their codes -->
+          <div style="margin-top:24px;text-align:left;">
+            <h3 style="font-size:14px;font-weight:700;margin-bottom:12px;">Your Upcoming Events & Codes</h3>
+            <div id="checkinEventsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================
+           VIEW: PREFERENCES
+           ============================== -->
+      <div class="view" id="view-preferences">
+        <div class="view-header">
+          <div>
+            <div class="view-title">Event Preferences</div>
+            <div class="view-subtitle">Select your interests to get personalized recommendations</div>
+          </div>
+        </div>
+
+        <div style="max-width:600px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">What interests you?</span></div>
+            <div class="card-body">
+              <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:20px;">
+                Select all categories that apply. We'll use these to personalize your event feed.
+              </p>
+              <div class="pref-grid" id="prefGrid"></div>
+              <div style="margin-top:24px;display:flex;gap:10px;">
+                <button class="btn btn-primary" onclick="savePreferences()">Save Preferences</button>
+                <button class="btn btn-ghost" onclick="selectAllPrefs()">Select All</button>
+                <button class="btn btn-ghost" onclick="clearPrefs()">Clear All</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:20px;">
+            <div class="card-header"><span class="card-title">Your Activity</span></div>
+            <div class="card-body" id="activityStats">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/student.js"></script>
+</body>
+</html>

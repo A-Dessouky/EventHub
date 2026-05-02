@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventHub — Coordinator Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="app-layout" id="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">🎯</div>
+        <div>
+          <div class="logo-text">EventHub</div>
+          <div class="logo-sub">Coordinator Portal</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Overview</div>
+      <div class="nav-item active" onclick="showView('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+
+      <div class="sidebar-section-label">Events</div>
+      <div class="nav-item" onclick="showView('events')" id="nav-events">
+        <span class="nav-icon">📅</span> My Events
+        <span class="nav-badge" id="eventsCount">0</span>
+      </div>
+      <div class="nav-item" onclick="showView('create')" id="nav-create">
+        <span class="nav-icon">➕</span> Create Event
+      </div>
+
+      <div class="sidebar-section-label">Engagement</div>
+      <div class="nav-item" onclick="showView('reminders')" id="nav-reminders">
+        <span class="nav-icon">🔔</span> Reminders
+      </div>
+      <div class="nav-item" onclick="showView('analytics')" id="nav-analytics">
+        <span class="nav-icon">📊</span> Analytics
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sidebarAvatar">SC</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebarName">Loading…</div>
+          <div class="sidebar-user-role">Event Coordinator</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">
+        <span>🚪</span> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <div style="display:flex;flex-direction:column;min-height:100vh;">
+
+    <header class="main-header">
+      <div>
+        <h1 id="headerTitle">Dashboard</h1>
+        <div class="text-muted" id="headerSub" style="font-size:12px;"></div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary btn-sm" onclick="showView('create')">+ New Event</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- ==============================
+           VIEW: DASHBOARD
+           ============================== -->
+      <div class="view active" id="view-dashboard">
+
+        <!-- Stats -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Recent Events + Quick Actions -->
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start;" class="dashboard-grid">
+
+          <!-- Recent Events -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Recent Events</span>
+              <button class="btn btn-secondary btn-sm" onclick="showView('events')">View All</button>
+            </div>
+            <div class="card-body" style="padding:0;">
+              <div id="recentEventsList"></div>
+            </div>
+          </div>
+
+          <!-- Quick Actions + Activity -->
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Quick Actions</span></div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+                <button class="btn btn-primary" style="width:100%;justify-content:flex-start;gap:10px;" onclick="showView('create')">
+                  <span>➕</span> Create New Event
+                </button>
+                <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;gap:10px;" onclick="showView('reminders')">
+                  <span>🔔</span> Send Reminder
+                </button>
+                <button class="btn btn-ghost" style="width:100%;justify-content:flex-start;gap:10px;" onclick="showView('analytics')">
+                  <span>📊</span> View Analytics
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><span class="card-title">Recent Reminders</span></div>
+              <div class="card-body" style="padding:12px 16px;" id="recentReminders">
+                <p class="text-muted" style="font-size:13px;">No reminders sent yet.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================
+           VIEW: MY EVENTS
+           ============================== -->
+      <div class="view" id="view-events">
+        <div class="view-header">
+          <div>
+            <div class="view-title">My Events</div>
+            <div class="view-subtitle">Manage, edit and track all your events</div>
+          </div>
+          <button class="btn btn-primary" onclick="showView('create')">+ New Event</button>
+        </div>
+
+        <div class="filters-bar">
+          <div class="search-input-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="form-control" id="eventsSearch" placeholder="Search events…" oninput="renderEventsList()">
+          </div>
+          <button class="filter-btn active" data-filter="all"    onclick="setEventsFilter(this,'all')">All</button>
+          <button class="filter-btn"        data-filter="upcoming" onclick="setEventsFilter(this,'upcoming')">Upcoming</button>
+          <button class="filter-btn"        data-filter="completed" onclick="setEventsFilter(this,'completed')">Completed</button>
+        </div>
+
+        <div id="eventsListContainer"></div>
+      </div>
+
+      <!-- ==============================
+           VIEW: EVENT DETAIL
+           ============================== -->
+      <div class="view" id="view-detail">
+        <div id="eventDetailContent"></div>
+      </div>
+
+      <!-- ==============================
+           VIEW: CREATE / EDIT EVENT
+           ============================== -->
+      <div class="view" id="view-create">
+        <div class="view-header">
+          <div>
+            <div class="view-title" id="createViewTitle">Create New Event</div>
+            <div class="view-subtitle">Fill in the details below to publish your event</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start;">
+          <!-- Form -->
+          <div class="card">
+            <div class="card-body">
+              <form id="eventForm" onsubmit="handleEventSubmit(event)">
+                <input type="hidden" id="editEventId">
+
+                <div class="form-group">
+                  <label class="form-label">Event Title <span class="required">*</span></label>
+                  <input type="text" id="evTitle" class="form-control" placeholder="e.g. Spring Tech Summit 2026" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Description <span class="required">*</span></label>
+                  <textarea id="evDescription" class="form-control" rows="4" placeholder="Describe the event, what attendees can expect, any special requirements…" required></textarea>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Start Date & Time <span class="required">*</span></label>
+                    <input type="datetime-local" id="evDate" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">End Date & Time</label>
+                    <input type="datetime-local" id="evEndDate" class="form-control">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Location <span class="required">*</span></label>
+                  <input type="text" id="evLocation" class="form-control" placeholder="e.g. Main Auditorium, Building A" required>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Category <span class="required">*</span></label>
+                    <select id="evCategory" class="form-control" required>
+                      <option value="">Select category…</option>
+                      <option value="tech">💻 Technology</option>
+                      <option value="arts">🎨 Arts & Culture</option>
+                      <option value="career">💼 Career</option>
+                      <option value="sports">🏅 Sports</option>
+                      <option value="social">🎉 Social</option>
+                      <option value="academic">📚 Academic</option>
+                      <option value="health">🧘 Health & Wellness</option>
+                      <option value="other">📌 Other</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Capacity <span class="required">*</span></label>
+                    <input type="number" id="evCapacity" class="form-control" placeholder="e.g. 200" min="1" required>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Event Emoji / Icon</label>
+                    <input type="text" id="evEmoji" class="form-control" placeholder="e.g. 💻" maxlength="4" value="🎯">
+                    <div class="form-hint">Single emoji shown on event banner</div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Check-In Code</label>
+                    <input type="text" id="evCode" class="form-control" placeholder="Auto-generated" maxlength="10" style="text-transform:uppercase;">
+                    <div class="form-hint">Leave blank to auto-generate</div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Tags <span style="font-weight:400;color:var(--text-muted)">(comma separated)</span></label>
+                  <input type="text" id="evTags" class="form-control" placeholder="e.g. networking, AI, workshops">
+                </div>
+
+                <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+                  <button type="button" class="btn btn-ghost" onclick="cancelEdit()">Cancel</button>
+                  <button type="submit" class="btn btn-primary" id="submitEventBtn">Publish Event</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Preview -->
+          <div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Preview</span></div>
+              <div class="card-body" style="padding:12px;">
+                <div id="eventPreview">
+                  <p class="text-muted" style="font-size:13px;text-align:center;padding:20px 0;">Start filling the form to see a preview</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================
+           VIEW: REMINDERS
+           ============================== -->
+      <div class="view" id="view-reminders">
+        <div class="view-header">
+          <div>
+            <div class="view-title">Send Reminders</div>
+            <div class="view-subtitle">Notify registered attendees about upcoming events</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+          <!-- Compose -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Compose Reminder</span></div>
+            <div class="card-body">
+              <form id="reminderForm" onsubmit="handleSendReminder(event)">
+                <div class="form-group">
+                  <label class="form-label">Select Event <span class="required">*</span></label>
+                  <select id="reminderEvent" class="form-control" required onchange="updateReminderPreview()">
+                    <option value="">Choose an event…</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Reminder Type</label>
+                  <select id="reminderType" class="form-control" onchange="updateReminderPreview()">
+                    <option value="upcoming">⏰ Event Coming Up</option>
+                    <option value="lastcall">📢 Last Call to RSVP</option>
+                    <option value="checkin">✅ Check-In Open</option>
+                    <option value="custom">✏️ Custom Message</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Message <span class="required">*</span></label>
+                  <textarea id="reminderMessage" class="form-control" rows="5" placeholder="Write your reminder message…" required oninput="updateReminderPreview()"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Preview</label>
+                  <div class="reminder-preview" id="reminderPreview">Select an event and write a message to preview.</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;">
+                  📨 Send Reminder
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Sent Log -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Sent Reminders</span></div>
+            <div class="card-body" id="reminderLog">
+              <p class="text-muted" style="font-size:13px;">No reminders sent yet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================
+           VIEW: ANALYTICS
+           ============================== -->
+      <div class="view" id="view-analytics">
+        <div class="view-header">
+          <div>
+            <div class="view-title">Engagement Analytics</div>
+            <div class="view-subtitle">Track attendance, RSVPs and event performance</div>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="analyticsStats"></div>
+
+        <div class="metrics-grid">
+          <div class="chart-card" style="grid-column:1/-1;">
+            <h3>RSVPs vs Check-Ins per Event</h3>
+            <div class="chart-container" style="height:260px;">
+              <canvas id="chartRsvpCheckin"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Events by Category</h3>
+            <div class="chart-container">
+              <canvas id="chartCategory"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Attendance Rate by Event</h3>
+            <div class="chart-container">
+              <canvas id="chartAttendance"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/coordinator.js"></script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventHub — Campus Event Platform</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .login-error {
+      background: var(--danger-bg);
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .login-error.show { display: block; }
+
+    .form-control-login {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 14px;
+    }
+    .form-control-login:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+    }
+    .form-control-login::placeholder { color: var(--text-light); }
+
+    .floating-events {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .floating-event {
+      position: absolute;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.7);
+      backdrop-filter: blur(4px);
+      white-space: nowrap;
+      animation: floatUp 12s linear infinite;
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(100px) rotate(-2deg); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.7; }
+      100% { transform: translateY(-600px) rotate(3deg); opacity: 0; }
+    }
+
+    .pulse-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      display: inline-block;
+      margin-right: 6px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-page">
+  <!-- LEFT: Hero -->
+  <div class="login-hero">
+    <div class="floating-events" id="floatingEvents"></div>
+
+    <div class="login-hero-content">
+      <div class="hero-logo">
+        <div class="hero-logo-icon">🎯</div>
+        <div class="hero-logo-text">EventHub</div>
+      </div>
+
+      <h1 class="hero-headline">
+        Your campus,<br>
+        <span>better connected.</span>
+      </h1>
+      <p class="hero-desc">
+        A unified event platform for coordinators and students. Publish events, track RSVPs, manage attendance, and discover personalized experiences.
+      </p>
+
+      <div class="hero-features">
+        <div class="hero-feature">
+          <div class="hero-feature-icon">📅</div>
+          Publish events in a standardized format
+        </div>
+        <div class="hero-feature">
+          <div class="hero-feature-icon">📊</div>
+          Real-time RSVP tracking & engagement metrics
+        </div>
+        <div class="hero-feature">
+          <div class="hero-feature-icon">✅</div>
+          Digital check-in with unique event codes
+        </div>
+        <div class="hero-feature">
+          <div class="hero-feature-icon">✨</div>
+          AI-personalized event recommendations
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Login Form -->
+  <div class="login-form-panel">
+    <div class="login-form-wrap">
+      <h2>Welcome back</h2>
+      <p class="login-sub">Sign in to your EventHub account</p>
+
+      <!-- Role Tabs -->
+      <div class="role-tabs">
+        <div class="role-tab active" id="tabCoord" onclick="switchRole('coordinator')">
+          <span>🎓</span> Coordinator
+        </div>
+        <div class="role-tab" id="tabStudent" onclick="switchRole('student')">
+          <span>🎒</span> Student
+        </div>
+      </div>
+
+      <!-- Demo Credentials -->
+      <div class="demo-creds" id="demoCreds">
+        <strong>Demo Credentials:</strong>
+        <div class="cred-row">
+          <span>Email:</span>
+          <span id="demoEmail">sarah@uni.edu</span>
+        </div>
+        <div class="cred-row">
+          <span>Password:</span>
+          <span id="demoPass">coord123</span>
+        </div>
+        <div style="margin-top:8px; font-size:11px; color:#6366f1;">
+          <span class="pulse-dot"></span>Click "Use Demo" to auto-fill
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div class="login-error" id="loginError">
+        Incorrect email or password. Please try again.
+      </div>
+
+      <!-- Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <label for="email" style="font-size:13px;font-weight:600;display:block;margin-bottom:5px;">Email address</label>
+        <input
+          type="email"
+          id="email"
+          class="form-control-login"
+          placeholder="you@university.edu"
+          required
+          autocomplete="email"
+        >
+
+        <label for="password" style="font-size:13px;font-weight:600;display:block;margin-bottom:5px;">Password</label>
+        <input
+          type="password"
+          id="password"
+          class="form-control-login"
+          placeholder="••••••••"
+          required
+          autocomplete="current-password"
+        >
+
+        <button type="button" class="btn btn-ghost" style="width:100%;margin-bottom:10px;" onclick="fillDemo()">
+          Use Demo Credentials
+        </button>
+
+        <button type="submit" class="login-btn" id="loginBtn">
+          Sign In →
+        </button>
+      </form>
+
+      <div style="margin-top:28px; padding-top:20px; border-top:1px solid var(--border);">
+        <p style="font-size:12px;color:var(--text-muted);text-align:center;">
+          Two roles available: <strong>Coordinator</strong> (manage events) and <strong>Student</strong> (discover &amp; RSVP).<br>
+          All data is stored locally in your browser.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script>
+  DB.init();
+
+  let currentRole = 'coordinator';
+
+  const DEMO = {
+    coordinator: { email: 'sarah@uni.edu', password: 'coord123' },
+    student:     { email: 'alex@student.edu', password: 'student123' },
+  };
+
+  function switchRole(role) {
+    currentRole = role;
+    document.getElementById('tabCoord').classList.toggle('active', role === 'coordinator');
+    document.getElementById('tabStudent').classList.toggle('active', role === 'student');
+    document.getElementById('demoEmail').textContent = DEMO[role].email;
+    document.getElementById('demoPass').textContent  = DEMO[role].password;
+    document.getElementById('loginError').classList.remove('show');
+  }
+
+  function fillDemo() {
+    document.getElementById('email').value    = DEMO[currentRole].email;
+    document.getElementById('password').value = DEMO[currentRole].password;
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const btn      = document.getElementById('loginBtn');
+
+    btn.textContent = 'Signing in…';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      const user = DB.login(email, password);
+      if (!user) {
+        document.getElementById('loginError').classList.add('show');
+        btn.textContent = 'Sign In →';
+        btn.disabled = false;
+        return;
+      }
+      window.location.href = user.role === 'coordinator' ? 'coordinator.html' : 'student.html';
+    }, 400);
+  }
+
+  /* Floating event cards decoration */
+  const floats = [
+    '💻 Tech Summit — 7 days away',
+    '🎨 Arts Festival — 14 days',
+    '💼 Career Fair — RSVP open',
+    '🔬 Research Symposium',
+    '🌍 Food Festival — 3 days',
+    '🧘 Wellness Fair — 10 days',
+    '🏀 Basketball Finals',
+    '✅ 47 RSVPs today',
+  ];
+
+  const container = document.getElementById('floatingEvents');
+  floats.forEach((text, i) => {
+    const el = document.createElement('div');
+    el.className = 'floating-event';
+    el.textContent = text;
+    el.style.left  = Math.random() * 60 + '%';
+    el.style.bottom = '-60px';
+    el.style.animationDelay = (i * 1.5) + 's';
+    el.style.animationDuration = (10 + Math.random() * 6) + 's';
+    container.appendChild(el);
+  });
+</script>
+</body>
+</html>
